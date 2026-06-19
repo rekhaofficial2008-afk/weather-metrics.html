@@ -1,0 +1,210 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Weather Dashboard</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial, sans-serif;
+}
+
+body{
+    background:linear-gradient(135deg,#4facfe,#00f2fe);
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    padding:20px;
+}
+
+.container{
+    background:white;
+    width:100%;
+    max-width:500px;
+    padding:25px;
+    border-radius:15px;
+    box-shadow:0 5px 15px rgba(0,0,0,0.2);
+    text-align:center;
+}
+
+h1{
+    margin-bottom:20px;
+    color:#333;
+}
+
+.search-box{
+    display:flex;
+    gap:10px;
+    margin-bottom:20px;
+}
+
+input{
+    flex:1;
+    padding:10px;
+    border:1px solid #ccc;
+    border-radius:5px;
+}
+
+button{
+    padding:10px 15px;
+    border:none;
+    background:#007bff;
+    color:white;
+    border-radius:5px;
+    cursor:pointer;
+}
+
+button:hover{
+    background:#0056b3;
+}
+
+.weather-card{
+    display:none;
+    margin-top:20px;
+}
+
+.weather-card h2{
+    margin-bottom:10px;
+}
+
+.metric{
+    background:#f4f4f4;
+    margin:10px 0;
+    padding:10px;
+    border-radius:5px;
+    font-size:18px;
+}
+
+.error{
+    color:red;
+    margin-top:15px;
+}
+
+.loading{
+    color:#007bff;
+    margin-top:15px;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+    <h1>🌤 Weather Dashboard</h1>
+
+    <div class="search-box">
+        <input type="text" id="cityInput" placeholder="Enter city name">
+        <button id="searchBtn">Search</button>
+    </div>
+
+    <div id="message"></div>
+
+    <div class="weather-card" id="weatherCard">
+        <h2 id="cityName"></h2>
+
+        <div class="metric">
+            🌡 Temperature:
+            <span id="temperature"></span> °C
+        </div>
+
+        <div class="metric">
+            💧 Humidity:
+            <span id="humidity"></span> %
+        </div>
+
+        <div class="metric">
+            🌬 Wind Speed:
+            <span id="wind"></span> km/h
+        </div>
+
+        <div class="metric">
+            ☁ Condition:
+            <span id="condition"></span>
+        </div>
+    </div>
+
+</div>
+
+<script>
+const cityInput = document.getElementById("cityInput");
+const searchBtn = document.getElementById("searchBtn");
+const weatherCard = document.getElementById("weatherCard");
+const message = document.getElementById("message");
+
+// OpenWeatherMap API Key
+const API_KEY = "YOUR_API_KEY";
+
+async function getWeather(city){
+
+    try{
+
+        message.className = "loading";
+        message.textContent = "Loading weather data...";
+        weatherCard.style.display = "none";
+
+        const response = await fetch(
+            `https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${API_KEY}&units=metric`
+        );
+
+        if(!response.ok){
+            throw new Error("City not found");
+        }
+
+        const data = await response.json();
+
+        document.getElementById("cityName").textContent =
+            `${data.name}, ${data.sys.country}`;
+
+        document.getElementById("temperature").textContent =
+            data.main.temp;
+
+        document.getElementById("humidity").textContent =
+            data.main.humidity;
+
+        document.getElementById("wind").textContent =
+            data.wind.speed;
+
+        document.getElementById("condition").textContent =
+            data.weather[0].description;
+
+        weatherCard.style.display = "block";
+
+        message.textContent = "";
+
+    }
+    catch(error){
+
+        weatherCard.style.display = "none";
+
+        message.className = "error";
+        message.textContent =
+            "Error: " + error.message;
+    }
+}
+
+searchBtn.addEventListener("click", () => {
+
+    const city = cityInput.value.trim();
+
+    if(city !== ""){
+        getWeather(city);
+    }
+});
+
+cityInput.addEventListener("keypress", (e) => {
+
+    if(e.key === "Enter"){
+        searchBtn.click();
+    }
+});
+</script>
+
+</body>
+</html>
+```
